@@ -1,5 +1,24 @@
 import { CompanyInfo } from './types';
 
+const FALLBACK_SITE_URL = 'https://bajs-pmc.vercel.app';
+
+/**
+ * Resolve the public site URL without ever handing an invalid value to
+ * `new URL()`. Vercel can expose NEXT_PUBLIC_SITE_URL as an empty string,
+ * which `??` does not catch and which fails `next build` during page data
+ * collection.
+ */
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return FALLBACK_SITE_URL;
+
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return FALLBACK_SITE_URL;
+  }
+}
+
 export const company: CompanyInfo = {
   name: 'BAJs Project Management & Consultancy',
   shortName: 'BAJs PM&C',
@@ -20,7 +39,7 @@ export const company: CompanyInfo = {
   ],
   founded: '2024',
   workingHours: 'Monday – Friday, 9:00 AM – 6:00 PM WAT',
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bajs-pmc.vercel.app',
+  siteUrl: resolveSiteUrl(),
   boards: [
     {
       name: 'Benjamin Japheth Prince',
